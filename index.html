@@ -829,6 +829,18 @@ body.fb-open{overflow:hidden}
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   .pre{opacity:1;transform:none}
 }
+/* ---------- celulares Android (10/12): sem desfoque de fundo ----------
+   Em alguns celulares (ex.: Poco/Xiaomi com GPU Mali) o desfoque de fundo
+   faz a tela parar de se redesenhar depois de fechar janelas. */
+@media (hover:none),(pointer:coarse){
+  *,*::before,*::after,dialog::backdrop{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  dialog::backdrop{background:rgba(4,4,4,.84)}
+  .top{background:rgba(20,18,16,.96)}
+  .sheet-art+.sheet-head .x{background:rgba(20,18,16,.88)}
+  .toast{background:rgba(24,22,19,.97)}
+  .totop{background:rgba(24,22,19,.94)}
+  .btn-ghost,.stats span,.tag,.status,.photo figcaption{background-color:rgba(28,25,22,.9)}
+}
 </style>
 </head>
 <body>
@@ -1537,9 +1549,11 @@ function updateCartUI(){
 
 /* ---------------- abrir/fechar diálogos com transição ---------------- */
 function openDlg(d){if(d.open){d.classList.remove("closing");return;}if(typeof d.showModal==="function"){try{d.showModal();return;}catch(e){}}d.setAttribute("open","");d.classList.add("fb");document.body.classList.add("fb-open");var f=d.querySelector("button,input,textarea,a");if(f)f.focus({preventScroll:true});}
+/* força o navegador a redesenhar a tela (corrige tela "congelada" em alguns Android) */
+function repaint(){var b=document.body;b.style.opacity=".999";requestAnimationFrame(function(){requestAnimationFrame(function(){b.style.opacity="";});});}
 function closeDlg(d){
   if(!d.open||d.classList.contains("closing"))return;
-  function done(){if(!d.classList.contains("closing"))return;d.classList.remove("closing");if(d.classList.contains("fb")){d.removeAttribute("open");d.classList.remove("fb");if(!document.querySelector("dialog.fb"))document.body.classList.remove("fb-open");return;}if(typeof d.close==="function")d.close();else d.removeAttribute("open");}
+  function done(){if(!d.classList.contains("closing"))return;d.classList.remove("closing");if(d.classList.contains("fb")){d.removeAttribute("open");d.classList.remove("fb");if(!document.querySelector("dialog.fb"))document.body.classList.remove("fb-open");return;}if(typeof d.close==="function")d.close();else d.removeAttribute("open");repaint();}
   if(REDUCED){done();return;}
   d.classList.add("closing");setTimeout(done,260);
 }
@@ -1586,7 +1600,7 @@ function openItem(id,edit){
   refreshDlg();
   openDlg(dlg);
 }
-dBody.addEventListener("change",refreshDlg);
+dBody.addEventListener("change",function(){refreshDlg();repaint();});
 document.getElementById("dMinus").onclick=function(){if(qty>1){qty--;refreshDlg();bump(document.getElementById("dQty"));}};
 document.getElementById("dPlus").onclick=function(){if(qty<99){qty++;refreshDlg();bump(document.getElementById("dQty"));}};
 document.getElementById("itemForm").addEventListener("submit",function(e){
