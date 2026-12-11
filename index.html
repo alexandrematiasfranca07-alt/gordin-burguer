@@ -948,7 +948,7 @@ body.fb-open{overflow:hidden}
           <h1 id="h1"><span class="ln"><span>Bateu aquela fome?</span></span><span class="ln"><span>Peça agora!</span></span></h1>
           <p class="lead rise d1">Burgers artesanais, lanches, dog prensado, batatas, sucos naturais e combos para a galera. Monte seu pedido aqui e envie direto pelo WhatsApp.</p>
           <div class="cta-row rise d2">
-            <a class="btn btn-wa wa-link mag" href="#" target="_blank" rel="noopener"><svg class="ico"><use href="#wa"/></svg>Faça seu pedido pelo WhatsApp</a>
+            <button class="btn btn-wa order-btn mag" type="button"><svg class="ico"><use href="#bag"/></svg><span class="order-lbl">Montar meu pedido</span></button>
             <a class="btn btn-ghost mag" href="#burgers">Ver cardápio</a>
           </div>
           <div class="stats rise d3" id="stats"></div>
@@ -1020,7 +1020,7 @@ body.fb-open{overflow:hidden}
       <h2 id="hc">Uma experiência de sabor <span>esperando por você!</span></h2>
       <p>Peça agora e mate sua vontade. Fale com a gente pelo WhatsApp e acompanhe as novidades no Instagram.</p>
       <div class="cta-row">
-        <a class="btn btn-wa wa-link mag" href="#" target="_blank" rel="noopener"><svg class="ico"><use href="#wa"/></svg>Faça seu pedido pelo WhatsApp</a>
+        <button class="btn btn-wa order-btn mag" type="button"><svg class="ico"><use href="#bag"/></svg><span class="order-lbl">Montar meu pedido</span></button>
         <a class="btn btn-ig mag" href="https://www.instagram.com/gordin.burgu3r/" target="_blank" rel="noopener"><svg class="ico"><use href="#ig"/></svg>Siga nosso Instagram</a>
       </div>
       <div class="phone"><svg class="ico" style="color:var(--wa)"><use href="#wa"/></svg><span id="phoneTxt">(18) 99688-2751</span><button class="copy" id="copyPhone" type="button">Copiar</button></div>
@@ -1040,7 +1040,7 @@ body.fb-open{overflow:hidden}
   </div>
 </footer>
 
-<a class="fab wa-link" id="fab" href="#" target="_blank" rel="noopener" aria-label="Fale com o Gordin Burger pelo WhatsApp"><svg class="ico"><use href="#wa"/></svg></a>
+<a class="fab wa-link" id="fab" href="#" target="_blank" rel="noopener" aria-label="Falar com a lanchonete"><svg class="ico"><use href="#wa"/></svg></a>
 <button class="totop" id="toTop" type="button" aria-label="Voltar ao topo"><svg class="ico"><use href="#up"/></svg></button>
 <div class="cartbar" id="cartbar"><button type="button" id="cartbarBtn"><svg class="ico"><use href="#bag"/></svg>Ver pedido <span class="badge" id="cbCount">0</span><span class="tt" id="cbTotal">R$ 0,00</span></button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"><i><svg><use href="#check"/></svg></i><span id="toastTxt"></span></div>
@@ -1112,7 +1112,7 @@ var EXTRAS = [
 ];
 
 var BURGERS = [
-  {n:"Dorotis Burguer",p:3200,c:2,m:["Pão brioche","2 carnes de fraldinha 150 g"],d:"Pão brioche, tiras de bacon, 2x burger de fraldinha de 150 g, creme de cheddar e Doritos."},
+  {id:"burger-dorotis-burguer",n:"Doritos Burguer",p:3200,c:2,m:["Pão brioche","2 carnes de fraldinha 150 g"],d:"Pão brioche, tiras de bacon, 2x burger de fraldinha de 150 g, creme de cheddar e Doritos."},
   {n:"Catu Burguer",p:3500,c:2,m:["Pão brioche","2 carnes de 150 g"],d:"Pão brioche, 2x burger de 150 g, queijo, catupiry, bacon em tiras, tomate e alface."},
   {n:"Burguer Blessed",p:3000,c:2,m:["Pão com gergelim","2 carnes de 150 g"],d:"Pão com gergelim, molho especial da casa, 2x burger de 150 g, 2x queijo, calabresa, tomate e alface."},
   {n:"Burguer Simples",p:2500,c:1,m:["Pão brioche","1 carne de 150 g"],d:"Pão brioche, molho especial da casa, burger de 150 g, queijo, tomate e alface."},
@@ -1204,7 +1204,7 @@ var FINE=window.matchMedia&&matchMedia("(hover: hover) and (pointer: fine)").mat
 if(REDUCED)document.documentElement.classList.add("no-motion");
 
 var PRODUCTS = {}; // id -> product
-function reg(p,kind){p.id=kind+"-"+slug(p.n);p.kind=kind;PRODUCTS[p.id]=p;return p;}
+function reg(p,kind){p.id=p.id||kind+"-"+slug(p.n);p.kind=kind;PRODUCTS[p.id]=p;return p;}
 BURGERS.forEach(function(p){reg(p,"burger");});
 LANCHES.forEach(function(p){reg(p,"lanche");});
 DOGS_PRENSADO.forEach(function(p){reg(p,"dog");p.sub="Dog Prensado";});
@@ -1414,7 +1414,7 @@ document.getElementById("heroTag").addEventListener("click",function(){openItem(
 
 /* ---------------- WhatsApp ---------------- */
 function waURL(text){return "https://wa.me/"+WA_NUMBER+"?text="+encodeURIComponent(text);}
-var HELLO="Olá, Gordin Burger! Vim pelo cardápio digital e gostaria de fazer um pedido.";
+var HELLO="Olá, Gordin Burger! Tenho uma dúvida sobre o cardápio.";
 function refreshWaLinks(){document.querySelectorAll(".wa-link").forEach(function(a){a.href=waURL(HELLO);});}
 
 /* ==================================================================
@@ -1537,6 +1537,7 @@ function updateCartUI(){
   document.getElementById("cbTotal").textContent=brl(c.total);
   document.getElementById("cartbar").classList.toggle("show",c.qty>0&&!CO.open);
   document.body.classList.toggle("has-cart",c.qty>0&&!CO.open);
+  document.querySelectorAll(".order-lbl").forEach(function(l){l.textContent=cart.length?"Continuar meu pedido":"Montar meu pedido";});
   if(lastQty!==null&&c.qty!==lastQty){bump(document.getElementById("cartCount"));bump(document.getElementById("cbCount"));}
   lastQty=c.qty;
   var per={};cart.forEach(function(i){per[i.id]=(per[i.id]||0)+i.qty;});
@@ -2070,9 +2071,13 @@ function bindSend(){
     },4000);
   });
 }
-/* botões gerais de WhatsApp: com itens no carrinho, levam ao checkout */
-document.querySelectorAll(".wa-link:not(.fab)").forEach(function(a){
-  a.addEventListener("click",function(e){if(cart.length){e.preventDefault();openCheckout(1);}});
+/* botões de pedido do topo e do rodapé: vazio leva ao cardápio, com itens abre o carrinho */
+document.querySelectorAll(".order-btn").forEach(function(b){
+  b.addEventListener("click",function(){
+    if(cart.length){openCart();return;}
+    var t=CATS.length&&document.getElementById(CATS[0][0]);
+    if(t)t.scrollIntoView({behavior:REDUCED?"auto":"smooth",block:"start"});
+  });
 });
 
 /* open product from any card */
