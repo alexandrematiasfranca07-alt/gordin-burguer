@@ -1,4 +1,3 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -829,6 +828,18 @@ body.fb-open{overflow:hidden}
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   .pre{opacity:1;transform:none}
 }
+/* ---------- celulares Android (10/12): sem desfoque de fundo ----------
+   Em alguns celulares (ex.: Poco/Xiaomi com GPU Mali) o desfoque de fundo
+   faz a tela parar de se redesenhar depois de fechar janelas. */
+@media (hover:none),(pointer:coarse){
+  *,*::before,*::after,dialog::backdrop{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  dialog::backdrop{background:rgba(4,4,4,.84)}
+  .top{background:rgba(20,18,16,.96)}
+  .sheet-art+.sheet-head .x{background:rgba(20,18,16,.88)}
+  .toast{background:rgba(24,22,19,.97)}
+  .totop{background:rgba(24,22,19,.94)}
+  .btn-ghost,.stats span,.tag,.status,.photo figcaption{background-color:rgba(28,25,22,.9)}
+}
 </style>
 </head>
 <body>
@@ -936,7 +947,7 @@ body.fb-open{overflow:hidden}
           <h1 id="h1"><span class="ln"><span>Bateu aquela fome?</span></span><span class="ln"><span>Peça agora!</span></span></h1>
           <p class="lead rise d1">Burgers artesanais, lanches, dog prensado, batatas, sucos naturais e combos para a galera. Monte seu pedido aqui e envie direto pelo WhatsApp.</p>
           <div class="cta-row rise d2">
-            <a class="btn btn-wa wa-link mag" href="#" target="_blank" rel="noopener"><svg class="ico"><use href="#wa"/></svg>Faça seu pedido pelo WhatsApp</a>
+            <button class="btn btn-wa order-btn mag" type="button"><svg class="ico"><use href="#bag"/></svg><span class="order-lbl">Montar meu pedido</span></button>
             <a class="btn btn-ghost mag" href="#burgers">Ver cardápio</a>
           </div>
           <div class="stats rise d3" id="stats"></div>
@@ -1008,7 +1019,7 @@ body.fb-open{overflow:hidden}
       <h2 id="hc">Uma experiência de sabor <span>esperando por você!</span></h2>
       <p>Peça agora e mate sua vontade. Fale com a gente pelo WhatsApp e acompanhe as novidades no Instagram.</p>
       <div class="cta-row">
-        <a class="btn btn-wa wa-link mag" href="#" target="_blank" rel="noopener"><svg class="ico"><use href="#wa"/></svg>Faça seu pedido pelo WhatsApp</a>
+        <button class="btn btn-wa order-btn mag" type="button"><svg class="ico"><use href="#bag"/></svg><span class="order-lbl">Montar meu pedido</span></button>
         <a class="btn btn-ig mag" href="https://www.instagram.com/gordin.burgu3r/" target="_blank" rel="noopener"><svg class="ico"><use href="#ig"/></svg>Siga nosso Instagram</a>
       </div>
       <div class="phone"><svg class="ico" style="color:var(--wa)"><use href="#wa"/></svg><span id="phoneTxt">(18) 99688-2751</span><button class="copy" id="copyPhone" type="button">Copiar</button></div>
@@ -1028,7 +1039,7 @@ body.fb-open{overflow:hidden}
   </div>
 </footer>
 
-<a class="fab wa-link" id="fab" href="#" target="_blank" rel="noopener" aria-label="Fale com o Gordin Burger pelo WhatsApp"><svg class="ico"><use href="#wa"/></svg></a>
+<a class="fab wa-link" id="fab" href="#" target="_blank" rel="noopener" aria-label="Falar com a lanchonete"><svg class="ico"><use href="#wa"/></svg></a>
 <button class="totop" id="toTop" type="button" aria-label="Voltar ao topo"><svg class="ico"><use href="#up"/></svg></button>
 <div class="cartbar" id="cartbar"><button type="button" id="cartbarBtn"><svg class="ico"><use href="#bag"/></svg>Ver pedido <span class="badge" id="cbCount">0</span><span class="tt" id="cbTotal">R$ 0,00</span></button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"><i><svg><use href="#check"/></svg></i><span id="toastTxt"></span></div>
@@ -1100,7 +1111,7 @@ var EXTRAS = [
 ];
 
 var BURGERS = [
-  {n:"Dorotis Burguer",p:3200,c:2,m:["Pão brioche","2 carnes de fraldinha 150 g"],d:"Pão brioche, tiras de bacon, 2x burger de fraldinha de 150 g, creme de cheddar e Doritos."},
+  {id:"burger-dorotis-burguer",n:"Doritos Burguer",p:3200,c:2,m:["Pão brioche","2 carnes de fraldinha 150 g"],d:"Pão brioche, tiras de bacon, 2x burger de fraldinha de 150 g, creme de cheddar e Doritos."},
   {n:"Catu Burguer",p:3500,c:2,m:["Pão brioche","2 carnes de 150 g"],d:"Pão brioche, 2x burger de 150 g, queijo, catupiry, bacon em tiras, tomate e alface."},
   {n:"Burguer Blessed",p:3000,c:2,m:["Pão com gergelim","2 carnes de 150 g"],d:"Pão com gergelim, molho especial da casa, 2x burger de 150 g, 2x queijo, calabresa, tomate e alface."},
   {n:"Burguer Simples",p:2500,c:1,m:["Pão brioche","1 carne de 150 g"],d:"Pão brioche, molho especial da casa, burger de 150 g, queijo, tomate e alface."},
@@ -1181,7 +1192,7 @@ var COMBOS = [
 ];
 
 /* ---------------- helpers ---------------- */
-function brl(c){return "R$ "+(c/100).toFixed(2).replace(".",",");}
+function brl(c){var n=(Math.round(c)/100).toFixed(2).split(".");return "R$ "+n[0].replace(/\B(?=(\d{3})+(?!\d))/g,".")+","+n[1];}
 function priceHTML(c){return '<small>R$</small>'+(c/100).toFixed(2).replace(".",",");}
 function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
@@ -1192,7 +1203,7 @@ var FINE=window.matchMedia&&matchMedia("(hover: hover) and (pointer: fine)").mat
 if(REDUCED)document.documentElement.classList.add("no-motion");
 
 var PRODUCTS = {}; // id -> product
-function reg(p,kind){p.id=kind+"-"+slug(p.n);p.kind=kind;PRODUCTS[p.id]=p;return p;}
+function reg(p,kind){p.id=p.id||kind+"-"+slug(p.n);p.kind=kind;PRODUCTS[p.id]=p;return p;}
 BURGERS.forEach(function(p){reg(p,"burger");});
 LANCHES.forEach(function(p){reg(p,"lanche");});
 DOGS_PRENSADO.forEach(function(p){reg(p,"dog");p.sub="Dog Prensado";});
@@ -1402,7 +1413,7 @@ document.getElementById("heroTag").addEventListener("click",function(){openItem(
 
 /* ---------------- WhatsApp ---------------- */
 function waURL(text){return "https://wa.me/"+WA_NUMBER+"?text="+encodeURIComponent(text);}
-var HELLO="Olá, Gordin Burger! Vim pelo cardápio digital e gostaria de fazer um pedido.";
+var HELLO="Olá, Gordin Burger! Tenho uma dúvida sobre o cardápio.";
 function refreshWaLinks(){document.querySelectorAll(".wa-link").forEach(function(a){a.href=waURL(HELLO);});}
 
 /* ==================================================================
@@ -1525,6 +1536,7 @@ function updateCartUI(){
   document.getElementById("cbTotal").textContent=brl(c.total);
   document.getElementById("cartbar").classList.toggle("show",c.qty>0&&!CO.open);
   document.body.classList.toggle("has-cart",c.qty>0&&!CO.open);
+  document.querySelectorAll(".order-lbl").forEach(function(l){l.textContent=cart.length?"Continuar meu pedido":"Montar meu pedido";});
   if(lastQty!==null&&c.qty!==lastQty){bump(document.getElementById("cartCount"));bump(document.getElementById("cbCount"));}
   lastQty=c.qty;
   var per={};cart.forEach(function(i){per[i.id]=(per[i.id]||0)+i.qty;});
@@ -1537,9 +1549,11 @@ function updateCartUI(){
 
 /* ---------------- abrir/fechar diálogos com transição ---------------- */
 function openDlg(d){if(d.open){d.classList.remove("closing");return;}if(typeof d.showModal==="function"){try{d.showModal();return;}catch(e){}}d.setAttribute("open","");d.classList.add("fb");document.body.classList.add("fb-open");var f=d.querySelector("button,input,textarea,a");if(f)f.focus({preventScroll:true});}
+/* força o navegador a redesenhar a tela (corrige tela "congelada" em alguns Android) */
+function repaint(){var b=document.body;b.style.opacity=".999";requestAnimationFrame(function(){requestAnimationFrame(function(){b.style.opacity="";});});}
 function closeDlg(d){
   if(!d.open||d.classList.contains("closing"))return;
-  function done(){if(!d.classList.contains("closing"))return;d.classList.remove("closing");if(d.classList.contains("fb")){d.removeAttribute("open");d.classList.remove("fb");if(!document.querySelector("dialog.fb"))document.body.classList.remove("fb-open");return;}if(typeof d.close==="function")d.close();else d.removeAttribute("open");}
+  function done(){if(!d.classList.contains("closing"))return;d.classList.remove("closing");if(d.classList.contains("fb")){d.removeAttribute("open");d.classList.remove("fb");if(!document.querySelector("dialog.fb"))document.body.classList.remove("fb-open");return;}if(typeof d.close==="function")d.close();else d.removeAttribute("open");repaint();}
   if(REDUCED){done();return;}
   d.classList.add("closing");setTimeout(done,260);
 }
@@ -1586,7 +1600,7 @@ function openItem(id,edit){
   refreshDlg();
   openDlg(dlg);
 }
-dBody.addEventListener("change",refreshDlg);
+dBody.addEventListener("change",function(){refreshDlg();repaint();});
 document.getElementById("dMinus").onclick=function(){if(qty>1){qty--;refreshDlg();bump(document.getElementById("dQty"));}};
 document.getElementById("dPlus").onclick=function(){if(qty<99){qty++;refreshDlg();bump(document.getElementById("dQty"));}};
 document.getElementById("itemForm").addEventListener("submit",function(e){
@@ -1604,10 +1618,11 @@ document.getElementById("itemForm").addEventListener("submit",function(e){
     closeDlg(dlg);updateCartUI();renderCartViews();toast("Item atualizado no pedido");
     return;
   }
-  var ex=cart.find(function(i){return i.key===line.key;});
-  if(ex)ex.qty=Math.min(99,ex.qty+line.qty);else cart.push(line);
+  var ex=cart.find(function(i){return i.key===line.key;}),added=line.qty;
+  if(ex){var before=ex.qty;ex.qty=Math.min(99,ex.qty+line.qty);added=ex.qty-before;}else cart.push(line);
   flashKey=line.key;
-  closeDlg(dlg);updateCartUI();renderCartViews();toast(line.qty+"x "+line.label+" adicionado ao pedido");
+  closeDlg(dlg);updateCartUI();renderCartViews();
+  toast(added<=0?"Limite de 99 unidades de "+line.label+" no pedido":added<line.qty?added+"x "+line.label+" adicionado (limite de 99 por item)":line.qty+"x "+line.label+" adicionado ao pedido");
   flyToCart(from,barWasShown);
   document.querySelectorAll('#menu [data-id="'+addedId+'"],#resBody [data-id="'+addedId+'"]').forEach(function(n){n.classList.remove("added");void n.offsetWidth;n.classList.add("added");});
 });
@@ -1688,7 +1703,7 @@ function cartAction(e){
     return true;
   }
   else if(t.hasAttribute("data-clearno")){t.closest("[data-clearrow]").outerHTML=clearHTML();return true;}
-  else if(t.hasAttribute("data-clearyes")){cart=[];flashKey=null;updateCartUI();renderCartViews();toast("Carrinho limpo");return true;}
+  else if(t.hasAttribute("data-clearyes")){cart=[];flashKey=null;updateCartUI();renderCartViews();toast("Carrinho limpo");if(CO.open)leaveCheckout();return true;}
   else if(t.hasAttribute("data-gomenu")){closeDlg(cdlg);if(CO.open)leaveCheckout();return true;}
   else return false;
   updateCartUI();renderCartViews();return true;
@@ -1841,7 +1856,7 @@ function step3(){
     if(pay.troco==="sim"){
       var bills=[2000,5000,10000,20000].filter(function(b){return b>total;}).slice(0,3);
       h+='<div class="reveal fld troco-fld'+(show&&e.trocoVal||(ti&&!ti.empty&&!ti.ok)?" bad":"")+'"><label for="f-troco"><svg class="ico"><use href="#cash"/></svg>Troco para quanto?</label>'+
-        '<div class="in-wrap"><input id="f-troco" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="R$ 0,00" value="'+(pay.trocoCents?brl(pay.trocoCents):"")+'" aria-describedby="trocoOut"></div>'+
+        '<div class="in-wrap"><input id="f-troco" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="Ex.: 100" value="'+(pay.trocoCents?brl(pay.trocoCents):"")+'" aria-describedby="trocoOut"></div>'+
         (bills.length?'<div class="chips bills">'+bills.map(function(b){return '<button type="button" class="filter" data-bill="'+b+'">'+brl(b)+'</button>';}).join("")+'</div>':'')+
         '<div class="troco-out" id="trocoOut" aria-live="polite">'+trocoText()+'</div></div>';
     }
@@ -1853,6 +1868,15 @@ function step3(){
       '<label class="opt"><input type="radio" name="card" value="debito"'+(pay.card==="debito"?" checked":"")+'><span>Cartão de débito</span></label></div>'+
       '<p class="f-err" role="alert">'+(show&&e.card?esc(e.card):"")+'</p><p class="note">Não pedimos nenhum dado do cartão. A maquininha vai até você.</p></div>';
   return h+'</div>';
+}
+/* lê o valor em reais: "100" = R$ 100,00 · "100,50" = R$ 100,50 · "R$ 1.234,56" também vale */
+function parseMoney(v){
+  v=String(v||"").replace(/R\$|\s/g,"");if(!v)return 0;
+  var r,c="0";
+  if(v.indexOf(",")>-1){var pr=v.split(",");r=pr[0];c=pr.slice(1).join("");}
+  else{var m=v.match(/^(.*)\.(\d{1,2})$/);if(m&&!/^\d{1,3}(\.\d{3})+$/.test(v)){r=m[1];c=m[2];}else r=v;}
+  r=r.replace(/\D/g,"")||"0";c=(c.replace(/\D/g,"")+"00").slice(0,2);
+  var t=parseInt(r,10)*100+parseInt(c,10);return Math.min(t,99999999);
 }
 function trocoText(){
   var ti=trocoInfo();if(!ti||ti.empty)return '<span class="muted">Total do pedido: <b>'+brl(calc().total)+'</b></span>';
@@ -1922,9 +1946,9 @@ coMain.addEventListener("input",function(e){
   var t=e.target;
   if(t.dataset.f){customer[t.dataset.f]=t.value;saveCheckout();
     if(CO.touched[t.dataset.f]||CO.tried[2])liveField(t.dataset.f);return;}
-  if(t.id==="f-troco"){var c=parseInt(t.value.replace(/\D/g,"")||"0",10);if(c>99999999)c=99999999;pay.trocoCents=c;t.value=c?brl(c):"";saveCheckout();refreshTroco();}
+  if(t.id==="f-troco"){var cl=t.value.replace(/[^\d.,R$ ]/g,"");if(cl!==t.value)t.value=cl;pay.trocoCents=parseMoney(t.value);saveCheckout();refreshTroco();}
 });
-coMain.addEventListener("focusout",function(e){var t=e.target;if(t.dataset&&t.dataset.f&&!/^(comp|ref|obs)$/.test(t.dataset.f)){CO.touched[t.dataset.f]=true;liveField(t.dataset.f);}});
+coMain.addEventListener("focusout",function(e){var t=e.target;if(t.id==="f-troco"){pay.trocoCents=parseMoney(t.value);t.value=pay.trocoCents?brl(pay.trocoCents):"";saveCheckout();return;}if(t.dataset&&t.dataset.f&&!/^(comp|ref|obs)$/.test(t.dataset.f)){CO.touched[t.dataset.f]=true;liveField(t.dataset.f);}});
 function liveField(id){
   CO.errors=validateCustomer();
   var w=document.getElementById("f-"+id);if(!w)return;var box=w.closest(".fld"),err=CO.errors[id],p=document.getElementById("e-"+id);
@@ -1999,7 +2023,7 @@ function syncForm(){
   if(!CO.open)return;
   coMain.querySelectorAll("[data-f]").forEach(function(f){customer[f.dataset.f]=f.value;});
   var sn=document.getElementById("f-sn");if(sn)customer.sn=sn.checked;
-  var tr=document.getElementById("f-troco");if(tr)pay.trocoCents=parseInt(tr.value.replace(/\D/g,"")||"0",10);
+  var tr=document.getElementById("f-troco");if(tr)pay.trocoCents=parseMoney(tr.value);
 }
 /* validação completa antes de abrir o WhatsApp */
 function fullCheck(){
@@ -2056,9 +2080,13 @@ function bindSend(){
     },4000);
   });
 }
-/* botões gerais de WhatsApp: com itens no carrinho, levam ao checkout */
-document.querySelectorAll(".wa-link:not(.fab)").forEach(function(a){
-  a.addEventListener("click",function(e){if(cart.length){e.preventDefault();openCheckout(1);}});
+/* botões de pedido do topo e do rodapé: vazio leva ao cardápio, com itens abre o carrinho */
+document.querySelectorAll(".order-btn").forEach(function(b){
+  b.addEventListener("click",function(){
+    if(cart.length){openCart();return;}
+    var t=CATS.length&&document.getElementById(CATS[0][0]);
+    if(t)t.scrollIntoView({behavior:REDUCED?"auto":"smooth",block:"start"});
+  });
 });
 
 /* open product from any card */
@@ -2725,5 +2753,3 @@ document.querySelectorAll("img").forEach(function(img){if(img.complete)return;im
 </script>
 </body>
 </html>
-
-</body></html>
