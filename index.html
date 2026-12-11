@@ -1,4 +1,3 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -1193,7 +1192,7 @@ var COMBOS = [
 ];
 
 /* ---------------- helpers ---------------- */
-function brl(c){return "R$ "+(c/100).toFixed(2).replace(".",",");}
+function brl(c){var n=(Math.round(c)/100).toFixed(2).split(".");return "R$ "+n[0].replace(/\B(?=(\d{3})+(?!\d))/g,".")+","+n[1];}
 function priceHTML(c){return '<small>R$</small>'+(c/100).toFixed(2).replace(".",",");}
 function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
@@ -1619,10 +1618,11 @@ document.getElementById("itemForm").addEventListener("submit",function(e){
     closeDlg(dlg);updateCartUI();renderCartViews();toast("Item atualizado no pedido");
     return;
   }
-  var ex=cart.find(function(i){return i.key===line.key;});
-  if(ex)ex.qty=Math.min(99,ex.qty+line.qty);else cart.push(line);
+  var ex=cart.find(function(i){return i.key===line.key;}),added=line.qty;
+  if(ex){var before=ex.qty;ex.qty=Math.min(99,ex.qty+line.qty);added=ex.qty-before;}else cart.push(line);
   flashKey=line.key;
-  closeDlg(dlg);updateCartUI();renderCartViews();toast(line.qty+"x "+line.label+" adicionado ao pedido");
+  closeDlg(dlg);updateCartUI();renderCartViews();
+  toast(added<=0?"Limite de 99 unidades de "+line.label+" no pedido":added<line.qty?added+"x "+line.label+" adicionado (limite de 99 por item)":line.qty+"x "+line.label+" adicionado ao pedido");
   flyToCart(from,barWasShown);
   document.querySelectorAll('#menu [data-id="'+addedId+'"],#resBody [data-id="'+addedId+'"]').forEach(function(n){n.classList.remove("added");void n.offsetWidth;n.classList.add("added");});
 });
@@ -1703,7 +1703,7 @@ function cartAction(e){
     return true;
   }
   else if(t.hasAttribute("data-clearno")){t.closest("[data-clearrow]").outerHTML=clearHTML();return true;}
-  else if(t.hasAttribute("data-clearyes")){cart=[];flashKey=null;updateCartUI();renderCartViews();toast("Carrinho limpo");return true;}
+  else if(t.hasAttribute("data-clearyes")){cart=[];flashKey=null;updateCartUI();renderCartViews();toast("Carrinho limpo");if(CO.open)leaveCheckout();return true;}
   else if(t.hasAttribute("data-gomenu")){closeDlg(cdlg);if(CO.open)leaveCheckout();return true;}
   else return false;
   updateCartUI();renderCartViews();return true;
@@ -1856,7 +1856,7 @@ function step3(){
     if(pay.troco==="sim"){
       var bills=[2000,5000,10000,20000].filter(function(b){return b>total;}).slice(0,3);
       h+='<div class="reveal fld troco-fld'+(show&&e.trocoVal||(ti&&!ti.empty&&!ti.ok)?" bad":"")+'"><label for="f-troco"><svg class="ico"><use href="#cash"/></svg>Troco para quanto?</label>'+
-        '<div class="in-wrap"><input id="f-troco" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="R$ 0,00" value="'+(pay.trocoCents?brl(pay.trocoCents):"")+'" aria-describedby="trocoOut"></div>'+
+        '<div class="in-wrap"><input id="f-troco" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="Ex.: 100" value="'+(pay.trocoCents?brl(pay.trocoCents):"")+'" aria-describedby="trocoOut"></div>'+
         (bills.length?'<div class="chips bills">'+bills.map(function(b){return '<button type="button" class="filter" data-bill="'+b+'">'+brl(b)+'</button>';}).join("")+'</div>':'')+
         '<div class="troco-out" id="trocoOut" aria-live="polite">'+trocoText()+'</div></div>';
     }
@@ -1868,6 +1868,15 @@ function step3(){
       '<label class="opt"><input type="radio" name="card" value="debito"'+(pay.card==="debito"?" checked":"")+'><span>Cartão de débito</span></label></div>'+
       '<p class="f-err" role="alert">'+(show&&e.card?esc(e.card):"")+'</p><p class="note">Não pedimos nenhum dado do cartão. A maquininha vai até você.</p></div>';
   return h+'</div>';
+}
+/* lê o valor em reais: "100" = R$ 100,00 · "100,50" = R$ 100,50 · "R$ 1.234,56" também vale */
+function parseMoney(v){
+  v=String(v||"").replace(/R\$|\s/g,"");if(!v)return 0;
+  var r,c="0";
+  if(v.indexOf(",")>-1){var pr=v.split(",");r=pr[0];c=pr.slice(1).join("");}
+  else{var m=v.match(/^(.*)\.(\d{1,2})$/);if(m&&!/^\d{1,3}(\.\d{3})+$/.test(v)){r=m[1];c=m[2];}else r=v;}
+  r=r.replace(/\D/g,"")||"0";c=(c.replace(/\D/g,"")+"00").slice(0,2);
+  var t=parseInt(r,10)*100+parseInt(c,10);return Math.min(t,99999999);
 }
 function trocoText(){
   var ti=trocoInfo();if(!ti||ti.empty)return '<span class="muted">Total do pedido: <b>'+brl(calc().total)+'</b></span>';
@@ -1937,9 +1946,9 @@ coMain.addEventListener("input",function(e){
   var t=e.target;
   if(t.dataset.f){customer[t.dataset.f]=t.value;saveCheckout();
     if(CO.touched[t.dataset.f]||CO.tried[2])liveField(t.dataset.f);return;}
-  if(t.id==="f-troco"){var c=parseInt(t.value.replace(/\D/g,"")||"0",10);if(c>99999999)c=99999999;pay.trocoCents=c;t.value=c?brl(c):"";saveCheckout();refreshTroco();}
+  if(t.id==="f-troco"){var cl=t.value.replace(/[^\d.,R$ ]/g,"");if(cl!==t.value)t.value=cl;pay.trocoCents=parseMoney(t.value);saveCheckout();refreshTroco();}
 });
-coMain.addEventListener("focusout",function(e){var t=e.target;if(t.dataset&&t.dataset.f&&!/^(comp|ref|obs)$/.test(t.dataset.f)){CO.touched[t.dataset.f]=true;liveField(t.dataset.f);}});
+coMain.addEventListener("focusout",function(e){var t=e.target;if(t.id==="f-troco"){pay.trocoCents=parseMoney(t.value);t.value=pay.trocoCents?brl(pay.trocoCents):"";saveCheckout();return;}if(t.dataset&&t.dataset.f&&!/^(comp|ref|obs)$/.test(t.dataset.f)){CO.touched[t.dataset.f]=true;liveField(t.dataset.f);}});
 function liveField(id){
   CO.errors=validateCustomer();
   var w=document.getElementById("f-"+id);if(!w)return;var box=w.closest(".fld"),err=CO.errors[id],p=document.getElementById("e-"+id);
@@ -2014,7 +2023,7 @@ function syncForm(){
   if(!CO.open)return;
   coMain.querySelectorAll("[data-f]").forEach(function(f){customer[f.dataset.f]=f.value;});
   var sn=document.getElementById("f-sn");if(sn)customer.sn=sn.checked;
-  var tr=document.getElementById("f-troco");if(tr)pay.trocoCents=parseInt(tr.value.replace(/\D/g,"")||"0",10);
+  var tr=document.getElementById("f-troco");if(tr)pay.trocoCents=parseMoney(tr.value);
 }
 /* validação completa antes de abrir o WhatsApp */
 function fullCheck(){
@@ -2744,5 +2753,3 @@ document.querySelectorAll("img").forEach(function(img){if(img.complete)return;im
 </script>
 </body>
 </html>
-
-</body></html>
